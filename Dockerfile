@@ -1,12 +1,12 @@
 # 1. Build Stage
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 ENV NODE_OPTIONS="--max-old-space-size=1536"
 
 COPY package*.json ./
 RUN --mount=type=cache,id=npm-example-web-nextjs,target=/root/.npm,sharing=shared \
-    npm install --legacy-peer-deps --no-audit --no-fund
+    npm ci --legacy-peer-deps --no-audit --no-fund
 
 COPY . .
 
@@ -32,7 +32,7 @@ ENV NEXT_PUBLIC_EXAMPLES_SENTRY_DSN=$NEXT_PUBLIC_EXAMPLES_SENTRY_DSN
 RUN npm run build
 
 # 2. Runtime Stage (standalone output)
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
